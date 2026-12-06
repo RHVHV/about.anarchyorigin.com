@@ -673,7 +673,7 @@
     </div>
     <div class="num-item">
       <div class="num-digit">03</div>
-      <div class="num-body"><h3>Ивенты каждый час</h3><p>Мистические сундуки ежечасно, Легендарные — ежедневно в 18:30 МСК. Аирдропы и конкурсы.</p></div>
+      <div class="num-body"><h3>Ивенты</h3><p>Разнообразные игровые активности, аирдропы и конкурсы для всех игроков.</p></div>
     </div>
     <div class="num-item">
       <div class="num-digit">04</div>
@@ -884,7 +884,7 @@
       <div class="tl-card">
         <div class="tl-year">2026</div>
         <h3>Внедрение ивентов</h3>
-        <p>Ежечасные Мистические сундуки и ежедневный Легендарный сундук. Аирдропы и конкурсы.</p>
+        <p>Добавлены регулярные игровые активности и система аирдропов.</p>
       </div>
       <div class="tl-dot"></div>
     </div>
@@ -932,8 +932,7 @@
     <div class="goal-tags">
       <span class="goal-tag">Расширение механик</span>
       <span class="goal-tag">Углубление кланов</span>
-      <span class="goal-tag">Новые ивенты</span>
-      <span class="goal-tag">Развитие инфраструктуры</span>
+      <span class="goal-tag">Улучшение инфраструктуры</span>
     </div>
 
     <p style="margin-top: 20px;">Если Вы ищете сервер, где можно <strong>строить долгосрочные планы</strong> и не бояться, что однажды всё исчезнет — AnarchyOrigin для Вас.</p>
@@ -1125,247 +1124,6 @@
   }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
 
   document.querySelectorAll('[data-tl]').forEach(el => tlObserver.observe(el));
-
-  function animateCount(el) {
-    const target = parseFloat(el.dataset.count);
-    const decimals = parseInt(el.dataset.decimals || 0);
-    const suffix = el.dataset.suffix || '';
-    const duration = 2000;
-    const start = performance.now();
-
-    function step(now) {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      el.textContent = (target * eased).toFixed(decimals) + suffix;
-      if (progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  const countObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        animateCount(entry.target);
-        countObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  document.querySelectorAll('.stat-panel-num[data-count]').forEach(el => countObserver.observe(el));
-
-  document.querySelectorAll('.acc-head').forEach(head => {
-    head.addEventListener('click', () => {
-      const item = head.closest('.acc-item');
-      if (!item) return;
-      const wasOpen = item.classList.contains('open');
-      document.querySelectorAll('.acc-item.open').forEach(other => {
-        if (other !== item) other.classList.remove('open');
-      });
-      item.classList.toggle('open', !wasOpen);
-    });
-  });
-
-  (function() {
-    const el = document.getElementById('monthsWorked');
-    if (!el) return;
-    const startYear = 2026;
-    const startMonth = 0;
-
-    function setMonths(currentYear, currentMonth) {
-      const months = Math.max(0, (currentYear - startYear) * 12 + (currentMonth - startMonth));
-      el.dataset.count = months;
-      countObserver.observe(el);
-    }
-
-    fetchWithTimeout('https://timeapi.io/api/Time/current/zone?timeZone=Europe/Moscow', 8000)
-      .then(r => r.json())
-      .then(data => {
-        const dt = new Date(data.dateTime);
-        setMonths(dt.getFullYear(), dt.getMonth());
-      })
-      .catch(() => {
-        const now = new Date();
-        setMonths(now.getFullYear(), now.getMonth());
-      });
-  })();
-
-  (function() {
-    const yearEl = document.getElementById('currentYear');
-    if (!yearEl) return;
-    fetchWithTimeout('https://timeapi.io/api/Time/current/zone?timeZone=Europe/Moscow', 8000)
-      .then(r => r.json())
-      .then(data => { yearEl.textContent = new Date(data.dateTime).getFullYear(); })
-      .catch(() => { yearEl.textContent = new Date().getFullYear(); });
-  })();
-
-  (function() {
-    const COOLDOWN = 5000;
-    const ICON_OK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-    const ICON_WARN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="7.5" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg>';
-    const toast = document.getElementById('toast');
-    const toastIco = document.getElementById('toastIco');
-    const toastTxt = document.getElementById('toastTxt');
-    let lastCopy = 0;
-    let hideTimer = null;
-
-    function showToast(text, type) {
-      toastTxt.textContent = text;
-      toastIco.innerHTML = type === 'warn' ? ICON_WARN : ICON_OK;
-      toast.className = 'toast show' + (type === 'warn' ? ' warn' : '');
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => { toast.classList.remove('show'); }, 2200);
-    }
-
-    async function copyIp(text) {
-      try { await navigator.clipboard.writeText(text); return true; }
-      catch (err) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        document.body.removeChild(ta);
-        return ok;
-      }
-    }
-
-    document.querySelectorAll('[data-ip]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const now = Date.now();
-        const diff = now - lastCopy;
-        if (diff < COOLDOWN) {
-          showToast('Подождите ' + Math.ceil((COOLDOWN - diff) / 1000) + ' сек.', 'warn');
-          return;
-        }
-        lastCopy = now;
-        const ok = await copyIp(btn.dataset.ip);
-        if (ok) showToast(btn.dataset.ip + ' — скопировано', 'ok');
-        else showToast('Не удалось скопировать', 'warn');
-      });
-    });
-  })();
-
-  (function() {
-    const serverIp = 'mc.anarchyorigin.com';
-    const apiUrl = 'https://api.mcsrvstat.us/3/' + serverIp;
-    const onlineCard = document.getElementById('onlineCard');
-    const playersEl = document.getElementById('playersOnline');
-    const versionEls = [document.getElementById('versionVal'), document.getElementById('versionValCta')];
-    if (!onlineCard || !playersEl) return;
-
-    function revealOnlineCard() {
-      if (!onlineCard.classList.contains('is-hidden')) return;
-      onlineCard.classList.remove('is-hidden');
-      requestAnimationFrame(() => {
-        onlineCard.classList.add('active');
-        playersEl.classList.remove('updated');
-        void playersEl.offsetWidth;
-        playersEl.classList.add('updated');
-      });
-    }
-
-    function updateVersion(version) {
-      if (!version) return;
-      versionEls.forEach(el => { if (el) el.textContent = version; });
-    }
-
-    function fetchOnline() {
-      if (document.hidden) return;
-      fetchWithTimeout(apiUrl, 8000)
-        .then(r => r.json())
-        .then(data => {
-          if (!data || !data.online) return;
-          if (data.players && typeof data.players.online === 'number') {
-            playersEl.textContent = data.players.online;
-          } else {
-            playersEl.textContent = '0';
-          }
-          if (data.version) updateVersion(data.version);
-          revealOnlineCard();
-        }).catch(() => {});
-    }
-
-    fetchOnline();
-    setInterval(fetchOnline, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchOnline(); });
-  })();
-
-  (function() {
-    const modalSupport = document.getElementById('modalSupport');
-    if (!modalSupport) return;
-
-    function openModal() {
-      modalSupport.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      if (window.location.hash !== '#support') history.pushState(null, '', '#support');
-    }
-
-    function closeModal() {
-      modalSupport.classList.remove('open');
-      document.body.style.overflow = '';
-      if (window.location.hash === '#support') history.pushState(null, '', window.location.pathname + window.location.search);
-    }
-
-    document.querySelectorAll('[data-modal="support"]').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        openModal();
-        burger.classList.remove('open');
-        mobileMenu.classList.remove('open');
-      });
-    });
-
-    modalSupport.addEventListener('click', (e) => { if (e.target === modalSupport) closeModal(); });
-    modalSupport.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModal));
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modalSupport.classList.contains('open')) closeModal();
-    });
-
-    window.__closeModalSupport = closeModal;
-    window.__openModalSupport = openModal;
-  })();
-
-  (function() {
-    function scrollToTarget(targetId) {
-      const target = document.getElementById(targetId);
-      if (!target) return;
-      const offset = 80;
-      const targetPosition = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: targetPosition, behavior: 'smooth' });
-    }
-
-    document.querySelectorAll('[data-scroll]').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const targetId = link.dataset.scroll;
-        if (window.location.hash !== '#' + targetId) history.pushState(null, '', '#' + targetId);
-        scrollToTarget(targetId);
-        burger.classList.remove('open');
-        mobileMenu.classList.remove('open');
-      });
-    });
-
-    function applyHash() {
-      const hash = window.location.hash.replace('#', '');
-      if (hash === 'support') {
-        if (window.__openModalSupport) window.__openModalSupport();
-      } else {
-        if (window.__closeModalSupport) window.__closeModalSupport();
-        if (hash) {
-          setTimeout(() => scrollToTarget(hash), 120);
-        }
-      }
-    }
-
-    window.addEventListener('hashchange', applyHash);
-    window.addEventListener('popstate', applyHash);
-    if (window.location.hash) applyHash();
-  })();
 </script>
-
 </body>
 </html>
